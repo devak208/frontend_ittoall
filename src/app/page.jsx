@@ -1,0 +1,60 @@
+"use client"
+
+import { useState } from "react"
+import { DeviceProvider } from "../contexts/DeviceContext"
+import { Sidebar } from "../components/layout/sidebar"
+import { Header } from "../components/layout/header"
+import { DashboardContent } from "../components/pages/dashboard-content"
+import { RequestsContent } from "../components/pages/requests-content"
+import { DevicesContent } from "../components/pages/devices-content"
+import { DisabledDevicesContent } from "../components/pages/disabled-devices-content"
+import { RejectedContent } from "../components/pages/rejected-content"
+import { PlaceholderContent } from "../components/pages/placeholder-content"
+
+export default function Dashboard() {
+  const [activeItem, setActiveItem] = useState("dashboard")
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen)
+  }
+
+  const renderContent = () => {
+    switch (activeItem) {
+      case "requests":
+        return <RequestsContent />
+      case "devices":
+        return <DevicesContent />
+      case "disabled-devices":
+        return <DisabledDevicesContent />
+      case "rejected-devices":
+        return <RejectedContent />
+      case "history":
+        return <PlaceholderContent title="History" />
+      default:
+        return <DashboardContent />
+    }
+  }
+
+  return (
+    <DeviceProvider>
+      <div className="app-container">
+        <Sidebar 
+          activeItem={activeItem} 
+          setActiveItem={setActiveItem}
+          isOpen={sidebarOpen}
+          onToggle={toggleSidebar}
+        />
+        <div className="main-content">
+          <Header 
+            activeItem={activeItem} 
+            onSidebarToggle={toggleSidebar}
+          />
+          <main className="flex-1 bg-gray-50">
+            {renderContent()}
+          </main>
+        </div>
+      </div>
+    </DeviceProvider>
+  )
+}
