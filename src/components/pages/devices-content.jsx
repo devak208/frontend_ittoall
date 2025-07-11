@@ -1,8 +1,9 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useDevices } from "../../contexts/DeviceContext"
 import { DeviceCard } from "../ui/device-card"
+import { SearchInput } from "../ui/search-input"
 
 export function DevicesContent() {
   const { 
@@ -14,6 +15,33 @@ export function DevicesContent() {
     loadApprovedDevices,
     clearError 
   } = useDevices()
+
+  const [searchTerm, setSearchTerm] = useState("")
+  const [filteredDevices, setFilteredDevices] = useState([])
+
+  // Filter devices based on search term
+  const filterDevices = (devices, term) => {
+    if (!term.trim()) return devices
+    
+    return devices.filter(device => 
+      device.email?.toLowerCase().includes(term.toLowerCase()) ||
+      device.androidId?.toLowerCase().includes(term.toLowerCase()) ||
+      device.approvedBy?.toLowerCase().includes(term.toLowerCase())
+    )
+  }
+
+  // Update filtered devices when search term or devices change
+  useEffect(() => {
+    setFilteredDevices(filterDevices(approvedDevices, searchTerm))
+  }, [approvedDevices, searchTerm])
+
+  const handleSearch = (term) => {
+    setSearchTerm(term)
+  }
+
+  const handleClearSearch = () => {
+    setSearchTerm("")
+  }
 
   const handleDisable = async (device) => {
     try {
@@ -49,6 +77,19 @@ export function DevicesContent() {
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Approved Devices</h1>
         <p className="text-gray-600">Manage approved devices and their access permissions.</p>
       </div>
+
+      {/* Search Bar */}
+      {!loading && approvedDevices.length > 0 && (
+        <div className="mb-6">
+          <SearchInput
+            placeholder="Search by email, Android ID, or approved by..."
+            onSearch={handleSearch}
+            onClear={handleClearSearch}
+            value={searchTerm}
+            className="max-w-md"
+          />
+        </div>
+      )}
 
       {/* Error Display */}
       {error && (
@@ -93,14 +134,12 @@ export function DevicesContent() {
           <div className="bg-white rounded-xl p-6 border border-gray-200 shadow-sm">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-600">Active Devices</p>
-                <p className="text-3xl font-bold text-gray-900">
-                  {approvedDevices.filter(d => new Date(d.expiresAt) > new Date()).length}
-                </p>
+                <p className="text-sm font-medium text-gray-600">Filtered Results</p>
+                <p className="text-3xl font-bold text-gray-900">{filteredDevices.length}</p>
               </div>
               <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                 <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             </div>
@@ -131,8 +170,8 @@ export function DevicesContent() {
       {/* Devices List */}
       {!loading && (
         <div className="space-y-4">
-          {approvedDevices.length > 0 ? (
-            approvedDevices.map((device) => (
+          {filteredDevices.length > 0 ? (
+            filteredDevices.map((device) => (
               <DeviceCard
                 key={device.androidId || device.id}
                 device={device}
@@ -140,6 +179,24 @@ export function DevicesContent() {
                 onExtend={(days) => handleExtend(device, days)}
               />
             ))
+          ) : searchTerm ? (
+            <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
+              <div className="h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg className="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No devices found</h3>
+              <p className="text-gray-500">
+                No devices match your search criteria. Try adjusting your search terms.
+              </p>
+              <button
+                onClick={handleClearSearch}
+                className="mt-4 px-4 py-2 bg-orange-600 text-white rounded-lg hover:bg-orange-700 transition-colors"
+              >
+                Clear Search
+              </button>
+            </div>
           ) : (
             <div className="text-center py-16 bg-white rounded-xl border border-gray-200">
               <div className="h-16 w-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">

@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://192.168.138.11:5000/api/v1';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://192.168.90.56:5000/api/v1';
 
 class ApiService {
   async request(endpoint, options = {}) {

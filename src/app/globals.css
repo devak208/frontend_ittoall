@@ -395,6 +395,22 @@
   }
 }
 
+/* Toast Animations */
+@keyframes toastSlideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.animate-toast-slide-in {
+  animation: toastSlideIn 300ms ease-out;
+}
+
 .animate-slide-in {
   animation: slideIn 300ms ease-out;
 }

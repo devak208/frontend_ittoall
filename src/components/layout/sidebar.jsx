@@ -9,7 +9,8 @@ import {
   ShieldXIcon,
   HistoryIcon,
   UsersIcon,
-  MenuIcon
+  MenuIcon,
+  ProductIcon
 } from "../ui/icons"
 
 import BrandData from "../../Data/BrandData";
@@ -20,6 +21,7 @@ const menuItems = [
   { title: "All Devices", icon: SmartphoneIcon, id: "devices" },
   { title: "Disabled Devices", icon: SmartphoneOffIcon, id: "disabled-devices" },
   { title: "Rejected Devices", icon: ShieldXIcon, id: "rejected-devices" },
+  { title: "Products", icon: ProductIcon, id: "products" },
   { title: "History", icon: HistoryIcon, id: "history" },
 ]
 
